@@ -12,7 +12,7 @@ One signed fnOS package for x86_64 and ARM64 that runs Cage (Claude Cage 0.2.7, 
 
 ### Install wizard
 
-Choose the data volume, CPU cores (2 / 4 / 8), memory (768 MB – 8192 MB), disk limit (16 / 32 / 64 / 128 GiB), autostart, VM connection mode (`managed` creates a new dedicated VM named `Cage`; `existing` connects to an existing VM), and optionally an HTTPS listener (NAS host, port default `18765`, dedicated password at least 16 characters).
+Choose the data volume, CPU cores (2 / 4 / 8), memory (768 MB – 8192 MB), disk limit (16 / 32 / 64 / 128 GiB), autostart, VM connection mode (`managed` creates a new dedicated VM named `Cage`; `existing` connects to an existing VM), and a required HTTPS listener (NAS host, port default `18765`, dedicated password at least 16 characters); these fields cannot be left empty in the install wizard.
 
 Package extraction and app registration take about 20 seconds. The first start downloads the Debian 13 cloud image and bootstraps guest components over the internet; depending on network speed this takes from about ten minutes to tens of minutes.
 
