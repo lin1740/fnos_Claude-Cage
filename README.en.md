@@ -1,133 +1,83 @@
-# Cage for fnOS
+# ClaudeCage (display name: Cage) 0.2.7
 
-[简体中文](README.md) · English
+One unsigned fnOS package for x86_64 and ARM64 that runs Cage (Claude Cage 0.2.7, MIT license, with upstream attribution) inside a fnOS virtual machine.
 
-Bring **Claude Cage 0.2.7** to fnOS: install **Cage** from App Center, let the app create and manage a Debian 13 virtual machine automatically, and open the **official upstream Cage workbench** directly in your browser.
+- App ID: `ClaudeCage`
+- Display name: `Cage`
+- Package: `cage_all_0.2.7.fpk`
+- Version: `0.2.7`
+- Minimum fnOS version: `1.2.0401`
 
-> Status: development preview, based on upstream [Claude Cage 0.2.7](https://github.com/Lee-xeo/Claude-Cage). The adapted version is `0.2.7` (strictly matching upstream), the display name is `Cage`, and the fnOS app identifier is `ClaudeCage`. The developer certificate is still under review, so no signed package has been published in this repository yet.
+## Install, upgrade and uninstall wizards
 
-## Highlights
+### Install wizard
 
-- **One-step installation**: uses the fnOS Virtual Machine app to create a Debian 13 guest automatically. No manual OS installation, SSH address or key setup is needed.
-- **Official upstream UI**: the fnOS unified gateway leads straight to the official Cage frontend, with no custom workbench UI.
-- **fnOS folder authorization**: click the folder icon next to "Current project" under Settings → Environment & recovery to choose a NAS folder through the standard fnOS permission dialog. The authorized folder is mounted live as a Cage project inside the VM, so reads and writes go directly to that NAS folder (the share is released when the gateway stops; re-select it after a restart).
-- **Dual-architecture package**: one FPK contains both `amd64` and `arm64` runtime kits and gateways; the right one is selected for the NAS architecture.
-- **Managed lifecycle**: first launch downloads and verifies the Debian image, builds the guest environment and starts Cage; stopping the app shuts the VM down cleanly; upgrades keep the virtual disk.
-- **Least privilege**: the gateway runs as the dedicated non-root user `cageapp`; Cage inside the VM runs as the regular user `cage`; root is only used for the VM lifecycle scripts that need it.
-- **Optional dedicated HTTPS entry**: fnOS unified gateway (`/app/ClaudeCage`) is used by default; a dedicated HTTPS port with a self-signed certificate and separate password can be enabled in the wizard.
-- **Upstream traceability**: upstream `LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES` and the matching runtime kit are preserved in the package.
+Choose the data volume, CPU cores (2 / 4 / 8), memory (768 MB – 8192 MB), disk limit (16 / 32 / 64 / 128 GiB), autostart, VM connection mode (`managed` creates a new dedicated VM named `Cage`; `existing` connects to an existing VM), and optionally an HTTPS listener (NAS host, port default `18765`, dedicated password at least 16 characters).
 
-## How it works
+Package extraction and app registration take about 20 seconds. The first start downloads the Debian 13 cloud image and bootstraps guest components over the internet; depending on network speed this takes from about ten minutes to tens of minutes.
 
-```text
-fnOS App Center
-  └─ Cage app (gateway socket: ClaudeCage.sock)
-       ├─ cage-gateway (non-root user cageapp)
-       │    ├─ fnOS unified gateway /app/ClaudeCage → official Cage UI
-       │    ├─ dedicated HTTPS port (optional, default 18765)
-       │    └─ session auth, static asset paths and WebSocket forwarding
-       ├─ vm-agent (SSH through the local forwarded port into the guest)
-       └─ fnOS Virtual Machine app (trim.vm)
-            └─ Debian 13 (display name: Cage; created/managed by this app)
-                 └─ cage serve (official workbench service, user cage)
-```
+### Upgrade wizard
 
-The fnOS Virtual Machine app shows a single VM named `Cage`. It is managed by this app; do not edit it manually elsewhere.
+The dedicated disk and projects are preserved. CPU, memory, disk limit and autostart can be changed; the existing VM connection and HTTPS settings are kept.
 
-## Requirements
+### Uninstall wizard
 
-### fnOS app dependency
+- Keep dedicated VM (default): removes the app but keeps the disk and configuration for reinstall.
+- Delete dedicated VM: permanently removes the disk, projects and configuration.
 
-| Dependency | Notes |
-| --- | --- |
-| `trim.vm` (fnOS Virtual Machine) | **The only fnOS app dependency.** Provides libvirt, QEMU, KVM, `qemu-img`, `virsh`, OVMF (x86_64) and AAVMF (ARM64) firmware. Deployment cannot complete without the Virtual Machine app. |
+## First use
 
-Other host tools (`python3`, `curl`, `sha512sum`, `ssh-keygen`, `flock`, `awk`, `realpath`, etc.) ship with fnOS; no extra app is required.
+Enable the fnOS Virtual Machine app and KVM, install the package, then open `Cage` from App Center and wait for the environment to become ready. Follow Cage's official page to create the Cage account, configure networking and sign in to Claude.
 
-### System and hardware
+## Standalone HTTPS port (default 18765)
 
-- **fnOS 1.2.0401 or later** (minimum version required for the fnOS unified gateway and open-platform folder authorization API).
-- Hardware virtualization enabled and `/dev/kvm` available.
-- **Architecture**: `x86_64` (SSE4.2 required by Claude Code) or `ARM64/aarch64`.
-- **CPU**: at least 2 cores, 4 cores recommended.
-- **Memory**: 4 GiB available recommended. The default wizard allocates 2048 MiB to the VM; before starting, the host must have more than that plus 96 MiB available.
-- **Disk**: at least **16 GiB free** on the selected volume (hard check before creation). The virtual disk limit can be 16 / 32 / 64 / 128 GiB and grows on demand (qcow2); 32 GiB is recommended, with extra space for projects and caches.
-- **Network**: internet access is required on first launch to download the Debian image and tools from Debian mirrors, GitHub, npm, etc. Duration depends on device performance and network conditions.
+The standalone listener uses a self-signed certificate; accept the browser warning on first visit. The browser then shows a native HTTP Basic authentication dialog:
 
-## Installation and first launch
+- Default username: `cage`
+- Password: this is **not** your fnOS password and **not** your Cage account password. It is the **HTTPS access password** (`HTTPS 独立访问口令`) set in the install wizard.
 
-### Install
+To view or change it:
 
-1. Download the signed FPK from [Releases](https://github.com/lin1740/fnos_Claude-Cage/releases) once signed builds are available; the unsigned preview artifact is `cage_all_0.2.7.fpk`.
-2. In fnOS App Center choose **Manual install**, upload the FPK and select a data volume.
-3. Configure the wizard:
-   - **CPU**: 2 / 4 / 8 cores (default 2)
-   - **Memory**: 768 MiB – 8192 MiB (default 2048 MiB)
-   - **Virtual disk limit**: 16 / 32 / 64 / 128 GiB (default 32)
-   - **Start VM with fnOS**: off by default (started only with the app)
-   - **Access**: fnOS unified gateway by default; optionally enable a dedicated HTTPS port (default `18765`, username `cage`, password at least 16 characters, self-signed certificate)
+- **App settings → Runtime settings → HTTPS standalone access password**, or
+- **Settings app → All apps → Cage → Runtime settings → HTTPS standalone access password**
 
-### First launch
+## fnOS folder authorization
 
-1. Click **Open** in App Center. The first deployment creates the VM, downloads the Debian 13 image (SHA-512 verified), builds the guest environment and starts Cage in the background.
-2. A short setup/progress page is shown while building; once ready it redirects (`303`) to the **official Cage UI**. The first build can take a while; you may close the page and reopen the app later from App Center.
-3. Follow the official UI to create a local Cage account and save the recovery key.
-4. To use Claude Code, sign in to your Claude account separately as prompted by the official UI.
+Cage uses fnOS's official authorization API to mount selected NAS folders into the VM.
 
-## Daily use
+1. Open `Cage` from App Center (the standalone 18765 page cannot open the fnOS picker).
+2. In Cage's official UI go to **Settings → Environment & recovery → Current project** and click the folder icon.
+3. Pick a folder in the fnOS picker and confirm. fnOS grants the folder ACL to the app user `cageapp`, and Cage shares it as the current project.
 
-- **Open**: click `Cage` in App Center (or its desktop icon) to enter the official workbench.
-- **Dedicated HTTPS port** (if enabled): visit `https://<NAS-address>:18765`, username `cage` with your configured password. The certificate is self-signed, so the browser will warn.
-- **Stop**: save your work first. The app closes the entry points and shuts the managed VM down cleanly.
-- **Upgrade**: install the newer FPK from App Center; the virtual disk and data are kept.
-- **Uninstall**:
-  - **Keep disk and configuration** (default): removes the VM definition but keeps the disk so the environment can be reused after reinstalling on the same volume;
-  - **Permanent deletion**: removes the VM disk, projects and configuration. **This cannot be undone — back up first.**
+This requires `disable_authorization_path = false`, `micro_app = true` in the manifest and `trim.file.userAccess` in `config/resource`. Revoking a share does not switch Cage to another project automatically; select a folder again to replace it.
 
-## Testing status
+## Dependencies
 
-### x86_64
+### fnOS host
 
-Verified with 0.2.7:
+- fnOS ≥ `1.2.0401`, App Center App ≥ `1.34.0`
+- `trim.vm` and KVM enabled
+- libvirt / virsh
+- `cageapp` app user and `cage` group
+- fnOS unified gateway (`/app/ClaudeCage`)
+- User folder authorization (`trim.file.userAccess`)
+- An app data volume with at least ~16 GiB free
+- Internet access for the first start (Debian 13 image and guest components)
 
-- Automatic Debian 13 VM creation and startup; fnOS Virtual Machine list shows `Cage`
-- First background build completed and `cage serve` started
-- Unified gateway `/app/ClaudeCage` redirects directly to the official UI
-- Gateway session handshake and Vite asset base-path fixes (resolves HTTP 403 and the “工作台显示遇到异常” error screen)
-- Basic access and authentication of the dedicated HTTPS port
+### Guest VM
 
-Still to verify:
+Prepared automatically: Debian 13 cloud image matching the NAS architecture, rootless Docker, sshfs, git, Firefox, code-server, Claude Code and the Cage server bundled in the package.
 
-- Stability/timing of a fully unattended clean install
-- A complete task after signing in to Claude
+## fnOS open capabilities
 
-### ARM64
+Used: unified gateway `/app/ClaudeCage`, `micro_app`, `pickUserFile` (`trim.file.userAccess`), runtime HTTPS password setting.
 
-- The `arm64` gateway and `cloud-linux-arm64.tar` are included in the same 0.2.7 package and pass packaging checks.
-- **Not yet validated on real ARM hardware.** The available ARM test NAS has only ~11.15 GiB free on `/vol1` (below the 16 GiB gate) and ~1.31 GiB available memory (below the default 2 GiB VM requirement), and the old `cage 0.2.6` still occupies ~1.4 GiB. Real-device validation will run once resources are available.
+Available for later: `pickSharedFile`/`authorizeSharedFile`, `authorizeUserFile`, `trim.file.checkUserACL`, `trim.file.convertPath`, `getPlatformConfig`, `os/theme` and `os/language`, page routing (`openFile`, `openFileManager`, `openAppSetting`, `openURL`), `setExitPageTips`, and backend open API via `TRIM_API_TOKEN` (never persist or expose this token).
 
-> Items not validated on real hardware are not marked as supported or fixed. See [Issues](https://github.com/lin1740/fnos_Claude-Cage/issues) for updates.
+## Test status
 
-## Known limitations and notes
+- x86_64: verified on a real fnOS NAS — install, start, unified gateway official UI, folder authorization and sharing.
+- ARM64: package architecture built, not tested on ARM hardware due to limited resources.
+- Privileged configuration is for local testing only; store review is still pending.
 
-- Development preview: no signed package is provided until the developer certificate review completes; unsigned packages are for local testing only.
-- First install depends on external downloads and may take longer when GitHub or other sources are slow.
-- Requires the fnOS Virtual Machine app and working KVM; hardware virtualization is mandatory.
-- Only the fnOS unified gateway and the optional dedicated HTTPS entry are exposed.
-- The fnOS app identifier is `ClaudeCage`, the display name is `Cage`, and the package filename uses lowercase `cage_all_<version>.fpk`.
-
-## Reporting issues
-
-When opening an [issue](https://github.com/lin1740/fnos_Claude-Cage/issues), include:
-
-- Architecture (x86_64 / ARM64), fnOS version, fnOS Virtual Machine version
-- Free space on the data volume and available memory
-- Failed step and redacted error logs
-
-**Never upload passwords, tokens, private keys, recovery keys or unredacted configuration files.**
-
-## License and credits
-
-- Upstream project: [Lee-xeo / Claude-Cage](https://github.com/Lee-xeo/Claude-Cage) (MIT)
-- fnOS integration and maintenance: [键盘敲粥香](https://www.lin1740.de5.net)
-- This repository is licensed under the [MIT license](LICENSE). Bundled upstream and third-party components retain their licenses; their notices are preserved in `LICENSE`, `NOTICE` and `THIRD_PARTY_LICENSES`.
+Source: `cage_0.2.7`; upstream: `upstream/Claude-Cage-0.2.7`; runtime kits: `kits/`. Build with `tools/build.ps1` (unsigned test package only). Logs: `/var/apps/ClaudeCage/var/cage.log`.
