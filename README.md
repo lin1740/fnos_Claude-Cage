@@ -1,6 +1,6 @@
 # ClaudeCage（应用显示名 Cage）0.2.7
 
-在飞牛 fnOS 的虚拟机中运行 Cage（Claude Cage 0.2.7，MIT 协议，保留上游溯源）。一个安装包同时支持 x86_64 与 ARM64，未签名，仅用于测试与开发者中心上架准备。
+在飞牛 fnOS 的虚拟机中运行 Cage（Claude Cage 0.2.7，MIT 协议，保留上游溯源）。一个安装包同时支持 x86_64 与 ARM64，已使用飞牛官方开发者证书签名，用于开发者中心上架。
 
 - 应用标识：`ClaudeCage`
 - 应用显示名：`Cage`
@@ -124,4 +124,4 @@ Cage 使用飞牛官方授权机制把 NAS 上的项目文件夹挂载进虚拟�
 - 首次安装需要联网下载组件，网络较差时可能超时；失败后重新启动即可继续。
 - 当前特权配置仅用于本地测试，尚未通过上架审核。
 
-源码目录为 `cage_0.2.7`，上游源码位于 `upstream/Claude-Cage-0.2.7`，双架构运行包位于 `kits/`。构建脚本 `tools/build.ps1` 只在独立工作目录生成未签名测试包。运行日志位于 `/var/apps/ClaudeCage/var/cage.log`。
+源码目录为 `cage_0.2.7`，上游源码位于 `upstream/Claude-Cage-0.2.7`，双架构运行包位于 `kits/`。构建脚本 `tools/build.ps1` 在独立工作目录生成带官方签名的安装包。运行日志位于 `/var/apps/ClaudeCage/var/cage.log`。

@@ -1,6 +1,6 @@
 # ClaudeCage (display name: Cage) 0.2.7
 
-One unsigned fnOS package for x86_64 and ARM64 that runs Cage (Claude Cage 0.2.7, MIT license, with upstream attribution) inside a fnOS virtual machine.
+One signed fnOS package for x86_64 and ARM64 that runs Cage (Claude Cage 0.2.7, MIT license, with upstream attribution) inside a fnOS virtual machine.
 
 - App ID: `ClaudeCage`
 - Display name: `Cage`
@@ -80,4 +80,4 @@ Available for later: `pickSharedFile`/`authorizeSharedFile`, `authorizeUserFile`
 - ARM64: package architecture built, not tested on ARM hardware due to limited resources.
 - Privileged configuration is for local testing only; store review is still pending.
 
-Source: `cage_0.2.7`; upstream: `upstream/Claude-Cage-0.2.7`; runtime kits: `kits/`. Build with `tools/build.ps1` (unsigned test package only). Logs: `/var/apps/ClaudeCage/var/cage.log`.
+Source: `cage_0.2.7`; upstream: `upstream/Claude-Cage-0.2.7`; runtime kits: `kits/`. Build with `tools/build.ps1` (signed with the official fnOS developer certificate). Logs: `/var/apps/ClaudeCage/var/cage.log`.
