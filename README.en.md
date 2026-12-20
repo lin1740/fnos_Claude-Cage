@@ -10,6 +10,7 @@ Bring **Claude Cage 0.2.7** to fnOS: install **Cage** from App Center, let the a
 
 - **One-step installation**: uses the fnOS Virtual Machine app to create a Debian 13 guest automatically. No manual OS installation, SSH address or key setup is needed.
 - **Official upstream UI**: the fnOS unified gateway leads straight to the official Cage frontend, with no custom workbench UI.
+- **fnOS folder authorization**: click the folder icon next to "Current project" under Settings → Environment & recovery to choose a NAS folder through the standard fnOS permission dialog. The authorized folder is mounted live as a Cage project inside the VM, so reads and writes go directly to that NAS folder (the share is released when the gateway stops; re-select it after a restart).
 - **Dual-architecture package**: one FPK contains both `amd64` and `arm64` runtime kits and gateways; the right one is selected for the NAS architecture.
 - **Managed lifecycle**: first launch downloads and verifies the Debian image, builds the guest environment and starts Cage; stopping the app shuts the VM down cleanly; upgrades keep the virtual disk.
 - **Least privilege**: the gateway runs as the dedicated non-root user `cageapp`; Cage inside the VM runs as the regular user `cage`; root is only used for the VM lifecycle scripts that need it.
@@ -45,7 +46,7 @@ Other host tools (`python3`, `curl`, `sha512sum`, `ssh-keygen`, `flock`, `awk`, 
 
 ### System and hardware
 
-- **fnOS 1.1.3100 or later** (minimum version required for the fnOS unified gateway).
+- **fnOS 1.2.0401 or later** (minimum version required for the fnOS unified gateway and open-platform folder authorization API).
 - Hardware virtualization enabled and `/dev/kvm` available.
 - **Architecture**: `x86_64` (SSE4.2 required by Claude Code) or `ARM64/aarch64`.
 - **CPU**: at least 2 cores, 4 cores recommended.
